@@ -1,4 +1,17 @@
-<!doctype html>
-<meta charset="utf-8">
-<h1>我的遊戲測試</h1>
-<p>有看到這行，就是成功了。</p>
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公寓大廳</title>
+<style>body{margin:0;background:#222;color:#fff;font-family:sans-serif;text-align:center}canvas{background:#e8dcc8;width:100vw;height:80vh;display:block;touch-action:none}</style>
+<h3>公寓大廳：點哪裡，人就走去哪</h3><canvas id="c" width="400" height="500"></canvas><p id="t">走到櫃台或貓旁邊試試</p>
+<script>
+let x=200,y=420,tx=x,ty=y;const c=document.getElementById('c'),g=c.getContext('2d');
+c.onclick=e=>{let r=c.getBoundingClientRect();tx=(e.clientX-r.left)*400/r.width;ty=(e.clientY-r.top)*500/r.height};
+function draw(){g.clearRect(0,0,400,500);
+g.fillStyle='#b08968';g.fillRect(0,0,400,70);g.fillStyle='#fff';g.font='20px sans-serif';g.fillText('電梯',30,40);g.fillText('樓梯',320,40);
+g.fillStyle='#8d6e63';g.fillRect(140,90,120,45);g.fillStyle='#fff';g.fillText('櫃台',180,120);
+g.font='34px serif';g.fillText('🐱',320,430);
+x+=(tx-x)*.06;y+=(ty-y)*.06;
+g.font='42px serif';g.fillText('🚶',x-20,y);
+let d1=Math.hypot(x-200,y-140),d2=Math.hypot(x-335,y-420);
+document.getElementById('t').textContent=d2<45?'貓：喵。':d1<55?'櫃台：你好，要上幾樓？':'走到櫃台或貓旁邊試試';
+requestAnimationFrame(draw)}draw();
+</script>

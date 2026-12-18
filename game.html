@@ -2680,13 +2680,13 @@
         })();
 
         /* ---------- Rooms, doors, lamps, minimap ----------
-           Room zones follow the painted walls. The room the player is
-           in stays bright; the others dim a little, more after dark,
-           so it always reads where you are. Doors and the elevator
-           stay as painted — tapping one walks you over and straight
-           in (or opens the floor picker), with no opening overlay.
-           Lamps sit on the painted fixtures and take
-           over at dusk. */
+           Room zones follow the painted walls and only name where
+           you are (status pill, minimap) — they never shade the
+           rooms, so interiors keep the painting's own brightness.
+           Doors and the elevator stay as painted — tapping one
+           walks you over and straight in (or opens the floor
+           picker), with no opening overlay. Lamps sit on the
+           painted fixtures and take over at dusk. */
         var ROOM_ZONES = {
           apt2r: [
             { name: "合租客廳", poly: [[0,0],[498,0],[498,345],[470,415],[150,400],[0,350]] },
@@ -2719,7 +2719,6 @@
             { name: "大廳",       poly: [[0,0],[538,0],[538,717],[0,717]] }
           ]
         };
-        var ROOM_DIM = { apt2r: 1, hotel: 1, apt7: 1 };
         function currentRoom() {
           if (typeof ROOM_ZONES === "undefined" || !ROOM_ZONES) return null;
           var zones = ROOM_ZONES[scene];
@@ -2750,29 +2749,6 @@
           roofBench: "長椅", roofLaundry: "曬衣場", roofPlants: "花圃", roofView: "夜景"
         };
         var lastRoomName = "";
-        function drawRoomDim(id) {
-          if (!ROOM_DIM[id]) return;
-          var zones = ROOM_ZONES[id], cur = currentRoom();
-          var d = darkness();
-          var alpha = 0.15 + d * 0.24;
-          zones.forEach(function (z) {
-            ctx.beginPath();
-            z.poly.forEach(function (pt, i) {
-              if (i === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
-            });
-            ctx.closePath();
-            if (z === cur) {
-              ctx.save();
-              ctx.globalCompositeOperation = "lighter";
-              ctx.fillStyle = "rgba(255,216,150," + (0.05 + d * 0.10) + ")";
-              ctx.fill();
-              ctx.restore();
-            } else {
-              ctx.fillStyle = "rgba(36,28,52," + alpha + ")";
-              ctx.fill();
-            }
-          });
-        }
         /* Glowing hint bubbles over everything you can tap, with a
            soft ring on the spot the character will stand. */
         function drawHotspotMarkers(id, sc) {
@@ -3225,7 +3201,6 @@
             ctx.fillText("Z", 339, 367 + zz);
             ctx.restore();
           }
-          drawRoomDim(id);
           /* route + destination */
           drawRouteAndTarget();
           /* quest marker indoors */

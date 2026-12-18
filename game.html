@@ -40,20 +40,20 @@
       .btn:active { transform: translateY(1px) scale(.97); }
       .btn.on { background: #e2603f; border-color: #b8431f; color: #fff8e7; }
 
-      /* ---------- Location banner ---------- */
+      /* ---------- Tiny toast (the only prompt; never blocks the scene) ---------- */
       #banner {
-        position: absolute; z-index: 6; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 2.55rem);
-        transform: translate(-50%, -16px) scale(.94); opacity: 0; pointer-events: none;
-        background: linear-gradient(180deg, #fff6df, #ffe9bd);
-        border: 2.5px solid #d9a45b; border-radius: 14px;
-        padding: .38rem .95rem .45rem; text-align: center;
-        box-shadow: 0 8px 24px rgba(60, 35, 5, .35);
-        transition: opacity .28s ease, transform .28s cubic-bezier(.2,1.4,.4,1);
-        max-width: min(62vw, 24rem);
+        position: absolute; z-index: 6; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 2.5rem);
+        transform: translate(-50%, -6px); opacity: 0; pointer-events: none;
+        background: rgba(255, 248, 231, .92);
+        border: 1.5px solid rgba(217, 164, 91, .9); border-radius: 999px;
+        padding: .3rem .7rem; text-align: center;
+        box-shadow: 0 2px 8px rgba(60, 35, 5, .22);
+        transition: opacity .22s ease, transform .22s ease;
+        max-width: min(80vw, 22rem);
+        font-size: .72rem; font-weight: 900; line-height: 1.25; color: #8a3d16;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       }
-      #banner.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
-      #banner-name { font-size: .98rem; font-weight: 900; letter-spacing: .06em; color: #8a3d16; line-height: 1.2; }
-      #banner-desc { font-size: .74rem; font-weight: 700; color: #7a5a33; margin-top: .1rem; }
+      #banner.show { opacity: 1; transform: translate(-50%, 0); }
 
       /* ---------- Bottom right corner buttons ---------- */
       #hud-bottom-right {
@@ -82,11 +82,11 @@
       #sheet {
         position: absolute; z-index: 8; left: 50%; bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + .8rem);
         transform: translateX(-50%);
-        width: min(94vw, 30rem);
-        background: linear-gradient(180deg, #fff8e7, #ffedcb);
-        border: 2.5px solid #d9a45b; border-radius: 22px;
-        box-shadow: 0 14px 40px rgba(40, 22, 2, .45);
-        padding: .9rem .95rem 1rem;
+        width: min(88vw, 23rem);
+        background: rgba(255, 248, 231, .96);
+        border: 2px solid #d9a45b; border-radius: 18px;
+        box-shadow: 0 10px 28px rgba(40, 22, 2, .35);
+        padding: .65rem .7rem .7rem;
         display: none;
       }
       #sheet.open { display: block; animation: sheet-in .32s cubic-bezier(.25,1.2,.4,1); }
@@ -94,13 +94,13 @@
         from { transform: translate(-50%, 2.2rem); opacity: 0; }
         to { transform: translate(-50%, 0); opacity: 1; }
       }
-      #sheet h2 { margin: 0 0 .15rem; font-size: 1.12rem; font-weight: 900; color: #8a3d16; }
-      #sheet p { margin: 0 0 .7rem; font-size: .82rem; font-weight: 700; color: #7a5a33; }
-      #sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+      #sheet h2 { margin: 0 0 .1rem; font-size: .95rem; font-weight: 900; color: #8a3d16; }
+      #sheet p { margin: 0 0 .5rem; font-size: .72rem; font-weight: 700; color: #7a5a33; }
+      #sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
       .place-btn {
-        min-height: 3.1rem; border-radius: 14px; cursor: pointer;
+        min-height: 2.6rem; border-radius: 12px; cursor: pointer;
         border: 2px solid #e3bc7d; background: #fffdf4; color: #4a2c14;
-        font: inherit; font-weight: 900; font-size: .9rem; padding: .4rem .3rem;
+        font: inherit; font-weight: 900; font-size: .82rem; padding: .3rem .25rem;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .05rem;
       }
       .place-btn small { font-size: .68rem; font-weight: 700; color: #a07a45; }
@@ -131,68 +131,58 @@
       #time-btn { background: rgba(255,248,231,.78); color: #8a5518; }
       #time-btn.night { background: rgba(38,48,92,.88); border-color: rgba(150,170,230,.8); color: #ffe9a8; }
 
-      /* ---------- Enter / exit prompt ---------- */
-      #enter-btn {
-        position: absolute; z-index: 7; left: 50%;
-        bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 1rem);
-        transform: translateX(-50%) translateY(14px); opacity: 0; pointer-events: none;
-        border: 2.5px solid #b8431f; border-radius: 999px;
-        background: linear-gradient(180deg, #ef7a52, #e2603f); color: #fff8e7;
-        font: inherit; font-weight: 900; font-size: 1rem; padding: .68rem 1.35rem;
-        box-shadow: 0 8px 22px rgba(90,40,5,.4); cursor: pointer; white-space: nowrap;
-        transition: opacity .22s ease, transform .22s cubic-bezier(.2,1.4,.4,1);
+      /* ---------- Dialogue (compact, bottom-left, never full-width) ---------- */
+      @keyframes pop-in {
+        from { transform: translateY(1.2rem); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
       }
-      #enter-btn.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
-      #enter-btn:active { transform: translateX(-50%) scale(.96); }
-
-      /* ---------- Dialogue ---------- */
       #dlg {
-        position: absolute; z-index: 9; left: 50%;
+        position: absolute; z-index: 9; left: .65rem;
         bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + .8rem);
-        transform: translateX(-50%); width: min(94vw, 30rem);
-        background: linear-gradient(180deg, #fff8e7, #ffedcb);
-        border: 2.5px solid #d9a45b; border-radius: 20px;
-        box-shadow: 0 14px 40px rgba(40,22,2,.45);
-        padding: .85rem .95rem .9rem; display: none;
+        width: min(76vw, 20rem);
+        background: rgba(255, 248, 231, .97);
+        border: 2px solid #d9a45b; border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(40,22,2,.35);
+        padding: .6rem .7rem .65rem; display: none;
       }
-      #dlg.open { display: block; animation: sheet-in .3s cubic-bezier(.25,1.2,.4,1); }
-      #dlg-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .35rem; }
+      #dlg.open { display: block; animation: pop-in .26s cubic-bezier(.25,1.2,.4,1); }
+      #dlg-head { display: flex; align-items: center; gap: .45rem; margin-bottom: .2rem; }
       #dlg-avatar {
-        width: 2.5rem; height: 2.5rem; border-radius: 50%; flex: none;
+        width: 1.9rem; height: 1.9rem; border-radius: 50%; flex: none;
         display: flex; align-items: center; justify-content: center;
-        color: #fff8e7; font-weight: 900; font-size: 1.05rem;
+        color: #fff8e7; font-weight: 900; font-size: .85rem;
         border: 2px solid rgba(255,255,255,.85); box-shadow: 0 2px 7px rgba(60,35,5,.3);
       }
-      #dlg-name { font-size: 1.05rem; font-weight: 900; color: #8a3d16; line-height: 1.15; }
-      #dlg-sub { font-size: .74rem; font-weight: 700; color: #a07a45; }
-      #dlg-text { font-size: .96rem; font-weight: 700; color: #4a2c14; line-height: 1.55; margin: .15rem 0 .7rem; white-space: pre-line; }
-      #dlg-btns { display: flex; gap: .5rem; flex-wrap: wrap; }
+      #dlg-name { font-size: .92rem; font-weight: 900; color: #8a3d16; line-height: 1.15; }
+      #dlg-sub { font-size: .66rem; font-weight: 700; color: #a07a45; }
+      #dlg-text { font-size: .84rem; font-weight: 700; color: #4a2c14; line-height: 1.45; margin: .1rem 0 .5rem; white-space: pre-line; }
+      #dlg-btns { display: flex; gap: .4rem; flex-wrap: wrap; }
       .dlg-btn {
-        flex: 1 1 auto; min-height: 2.75rem; border-radius: 13px; cursor: pointer;
+        flex: 1 1 auto; min-height: 2.4rem; border-radius: 11px; cursor: pointer;
         border: 2px solid #e3bc7d; background: #fffdf4; color: #6b4218;
-        font: inherit; font-weight: 900; font-size: .92rem; padding: .45rem .7rem;
+        font: inherit; font-weight: 900; font-size: .82rem; padding: .35rem .55rem;
       }
       .dlg-btn.primary { background: #e2603f; border-color: #b8431f; color: #fff8e7; }
       .dlg-btn:active { transform: scale(.97); }
 
       /* ---------- Elevator floor picker ---------- */
       #elevator {
-        position: absolute; z-index: 9; left: 50%;
+        position: absolute; z-index: 9; left: .65rem;
         bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + .8rem);
-        transform: translateX(-50%); width: min(94vw, 24rem);
-        background: linear-gradient(180deg, #fff8e7, #ffedcb);
-        border: 2.5px solid #d9a45b; border-radius: 20px;
-        box-shadow: 0 14px 40px rgba(40, 22, 2, .45);
-        padding: .85rem .95rem .95rem; display: none;
+        width: min(76vw, 19rem);
+        background: rgba(255, 248, 231, .97);
+        border: 2px solid #d9a45b; border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(40, 22, 2, .35);
+        padding: .6rem .7rem .7rem; display: none;
       }
-      #elevator.open { display: block; animation: sheet-in .3s cubic-bezier(.25,1.2,.4,1); }
-      #elevator h2 { margin: 0 0 .1rem; font-size: 1.08rem; font-weight: 900; color: #8a3d16; }
-      #elevator p { margin: 0 0 .65rem; font-size: .8rem; font-weight: 700; color: #7a5a33; }
-      #elevator-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; }
+      #elevator.open { display: block; animation: pop-in .26s cubic-bezier(.25,1.2,.4,1); }
+      #elevator h2 { margin: 0 0 .05rem; font-size: .92rem; font-weight: 900; color: #8a3d16; }
+      #elevator p { margin: 0 0 .45rem; font-size: .7rem; font-weight: 700; color: #7a5a33; }
+      #elevator-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; }
       .floor-btn {
-        min-height: 3rem; border-radius: 13px; cursor: pointer;
+        min-height: 2.5rem; border-radius: 11px; cursor: pointer;
         border: 2px solid #e3bc7d; background: #fffdf4; color: #4a2c14;
-        font: inherit; font-weight: 900; font-size: 1rem; padding: .35rem .2rem;
+        font: inherit; font-weight: 900; font-size: .85rem; padding: .25rem .15rem;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .02rem;
       }
       .floor-btn small { font-size: .64rem; font-weight: 700; color: #a07a45; }
@@ -233,11 +223,7 @@
         #banner, #sheet { transition: none; }
       }
       @media (max-width: 640px) {
-        #banner { top: calc(env(safe-area-inset-top, 0px) + 2.7rem); padding: .32rem .8rem .4rem; }
-      }
-      @media (max-width: 430px) {
-        #banner-name { font-size: 1rem; }
-        #banner-desc { font-size: .8rem; }
+        #banner { top: calc(env(safe-area-inset-top, 0px) + 2.5rem); }
       }
     </style>
   </head>
@@ -246,14 +232,10 @@
       <canvas id="game" role="img" aria-label="第四公寓大地圖遊戲畫面：中央是第四公寓，右邊是獨立的大酒店，可以用手指點地圖或方向鍵移動小人物"></canvas>
       <div class="vignette"></div>
 
-      <div id="banner" aria-live="polite">
-        <div id="banner-name">第四公寓</div>
-        <div id="banner-desc"></div>
-      </div>
+      <div id="banner" aria-live="polite"></div>
 
       <button class="pill" id="quest-pill" type="button" aria-label="目前任務，點一下前往目標"></button>
       <div class="pill" id="status-pill" aria-live="polite">白天 · 金幣 20</div>
-      <button id="enter-btn" type="button"></button>
 
       <section id="dlg" aria-label="鄰居對話">
         <div id="dlg-head">
@@ -269,7 +251,7 @@
       <section id="elevator" aria-label="電梯樓層選擇">
         <button id="elevator-close" type="button" aria-label="關閉電梯面板">✕</button>
         <h2 id="elevator-title">電梯</h2>
-        <p>第四公寓共 11 樓，頂樓在 11 樓上面。點一個樓層就搭過去。</p>
+        <p>點一個樓層就搭過去。</p>
         <div id="elevator-grid"></div>
       </section>
       <div id="fade"></div>
@@ -307,8 +289,7 @@
         var canvas = document.getElementById("game");
         var ctx = canvas.getContext("2d");
         var bannerEl = document.getElementById("banner");
-        var bannerName = document.getElementById("banner-name");
-        var bannerDesc = document.getElementById("banner-desc");
+
         var loadingEl = document.getElementById("loading");
         var followBtn = document.getElementById("follow-btn");
         var sheet = document.getElementById("sheet");
@@ -478,11 +459,12 @@
         var activeQuestNpc = null;   /* the neighbour whose quest is running */
         var pendingTalk = null;      /* walking over to talk to this person */
         var pendingHotspot = null;   /* walking over to use a lobby hotspot */
+        var pendingPortal = null;    /* walking over to a door / elevator / stairs, used on arrival */
+        var pendingEnter = null;     /* walking to a building door outdoors, entered on arrival */
         var showLabels = true;
         var mailChecked = false, catPets = 0, flatCatPets = 0, managerLine = 0;
         var gymCount = 0, laundryCount = 0, loungeCount = 0;
         var dialogueNpc = null;
-        var promptAction = null;     /* what the enter/exit button does now */
         var hour = 10, timeMode = "auto", transitioning = false;
 
         /* ---------- Camera ---------- */
@@ -558,7 +540,7 @@
         mapImg.onload = function () {
           mapReady = true;
           loadingEl.classList.add("done");
-          showBanner("歡迎來到第四公寓", "點地圖走動，點鄰居聊天接任務，走到門口可以進建築！");
+          showBanner("點地圖走動，點門就進去");
         };
         mapImg.onerror = function () {
           document.getElementById("loading-text").textContent = "地圖載入失敗，請重新整理再試一次";
@@ -959,8 +941,11 @@
           b.addEventListener("click", function () {
             sheet.classList.remove("open");
             if (scene !== "out") exitScene(true);
-            pendingTalk = null;
+            pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
             setTarget(p.tx, p.ty, p.node);
+            /* The apartment and the hotel are entered on arrival. */
+            if (p.id === "apt") pendingEnter = "apt1";
+            else if (p.id === "hotel") pendingEnter = "hotel";
             setFollowing(true);
             if (overview) setOverview(false);
           });
@@ -968,12 +953,14 @@
           placeBtns[p.id] = b;
         });
 
-        function showBanner(name, desc) {
-          bannerName.textContent = name;
-          bannerDesc.textContent = desc || "";
+        /* Tiny one-line toast at the top, gone in under two seconds.
+           Only the short name shows; long descriptions never cover
+           the scene — the character just walks. */
+        function showBanner(name) {
+          bannerEl.textContent = name;
           bannerEl.classList.add("show");
           clearTimeout(bannerTimer);
-          bannerTimer = setTimeout(function () { bannerEl.classList.remove("show"); }, 3400);
+          bannerTimer = setTimeout(function () { bannerEl.classList.remove("show"); }, 1800);
         }
         function updatePlaces() {
           var nearest = null, nd = 1e9;
@@ -1016,7 +1003,7 @@
             });
             if (nearest) talkTo(nearest);
           }
-          if (k.indexOf("arrow") === 0 || "wasd".indexOf(k) >= 0) { target = null; route = []; pendingTalk = null; pendingHotspot = null; }
+          if (k.indexOf("arrow") === 0 || "wasd".indexOf(k) >= 0) { target = null; route = []; pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null; }
         });
         window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
         function keyVec() {
@@ -1053,14 +1040,15 @@
           target = route.length ? planned.end : null;
           routeUntil = time + 7; /* show the dashed route briefly */
         }
-        /* A tap on a person walks over and opens the dialogue; a tap on
-           a front door you are standing at goes inside. */
+        /* Tap anything — a person, a door, the elevator, the stairs,
+           a building — and the character walks over and uses it on
+           arrival. No prompt cards, no big buttons. */
         function handleTap(w) {
           if (dialogueNpc || elevatorOpen) return;
           if (scene !== "out") {
             var sc = SCENES[scene];
-            /* Doors / elevator / stairs: tap when near to use them,
-               tap from afar to walk over to them. */
+            /* Doors / elevator / stairs: near = use now, far = walk
+               over and use on arrival. */
             var portals = sc.portals || [];
             var bestPo = null, bestPoD = 1e18;
             for (var pi = 0; pi < portals.length; pi++) {
@@ -1072,10 +1060,10 @@
               if (poHit && pod < bestPoD) { bestPo = po; bestPoD = pod; }
             }
             if (bestPo) {
+              pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
               if (dist(player.x, player.y, bestPo.tx, bestPo.ty) < (bestPo.promptR || 95)) { activatePortal(bestPo); return; }
-              pendingTalk = null; pendingHotspot = null;
               setTarget(bestPo.tx, bestPo.ty);
-              showBanner(bestPo.label.replace(/[←→↑↓]/g, "").trim(), "走過去之後，點下方按鈕就可以用了。");
+              pendingPortal = bestPo; /* used automatically on arrival */
               return;
             }
             /* Clickable things: counter, bulletin, mailbox, cat, sofa. */
@@ -1088,8 +1076,8 @@
             if (bestHs) {
               var hs = bestHs;
               {
+                pendingTalk = null; pendingPortal = null; pendingEnter = null;
                 if (dist(player.x, player.y, hs.tx, hs.ty) < 100) { openHotspot(hs); return; }
-                pendingTalk = null;
                 setTarget(hs.tx, hs.ty);
                 pendingHotspot = hs;
                 return;
@@ -1102,10 +1090,25 @@
             if (dist(w.x, w.y, n.x, n.y - PERSON_H / 2) < 62) { talkTo(n); return; }
           }
           if (scene === "out") {
-            if (dist(w.x, w.y, 900, 592) < 78 && dist(player.x, player.y, 900, 608) < 95) { enterScene("apt1"); return; }
-            if (dist(w.x, w.y, 1558, 492) < 78 && dist(player.x, player.y, 1558, 500) < 95) { enterScene("hotel"); return; }
+            /* Building doors: near = go in, far = walk to the door
+               and go in on arrival. */
+            var doors = [
+              { id: "apt1", x: 900, y: 592, tx: 900, ty: 608, node: "apt_door" },
+              { id: "hotel", x: 1558, y: 492, tx: 1558, ty: 500, node: "hotel_door" }
+            ];
+            for (var di = 0; di < doors.length; di++) {
+              var door = doors[di];
+              if (dist(w.x, w.y, door.x, door.y) < 110) {
+                pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
+                if (dist(player.x, player.y, door.tx, door.ty) < 95) { enterScene(door.id); return; }
+                setTarget(door.tx, door.ty, door.node);
+                pendingEnter = door.id;
+                setFollowing(true);
+                return;
+              }
+            }
           }
-          pendingTalk = null; pendingHotspot = null;
+          pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
           setTarget(w.x, w.y);
         }
         canvas.addEventListener("pointerdown", function (e) {
@@ -1321,7 +1324,6 @@
         /* ---------- Day / night clock ---------- */
         var statusPill = document.getElementById("status-pill");
         var questPill = document.getElementById("quest-pill");
-        var enterBtn = document.getElementById("enter-btn");
         var timeBtn = document.getElementById("time-btn");
         var lastPhase = "";
         function phaseName() {
@@ -1537,10 +1539,9 @@
         }
         function talkTo(n) {
           if (dist(player.x, player.y, n.x, n.y) < 110) { openDialogue(n); return; }
-          pendingTalk = n; pendingHotspot = null;
+          pendingTalk = n; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
           var spot = talkSpot(n);
           setTarget(spot.x, spot.y);
-          showBanner("去找" + n.name, "走過去就可以跟他說話。");
         }
         function dlgButton(label, primary, fn) {
           var b = document.createElement("button");
@@ -1551,7 +1552,8 @@
         }
         function openDialogue(n) {
           dialogueNpc = n;
-          route = []; routeIdx = 0; target = null; pendingTalk = null;
+          route = []; routeIdx = 0; target = null;
+          pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
           faceToward(n, player.x, player.y);
           faceToward(player, n.x, n.y);
           dlgAvatar.textContent = n.name.charAt(0);
@@ -1616,7 +1618,7 @@
         /* Info dialogue for clickable things (counter, bulletin...). */
         function openInfo(title, sub, text, avatar, color, buttons) {
           dialogueNpc = { name: title, top: color };
-          route = []; routeIdx = 0; target = null; pendingTalk = null; pendingHotspot = null;
+          route = []; routeIdx = 0; target = null; pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
           dlgAvatar.textContent = avatar;
           dlgAvatar.style.background = color;
           dlgName.textContent = title;
@@ -1843,24 +1845,42 @@
             : "任務｜" + q.title + " ›";
           questPill.classList.add("show");
         }
+        /* Walk out through this scene's exit door, if it has one
+           straight to the map; otherwise head for the elevator. */
+        function walkOut() {
+          var portals = SCENES[scene].portals || [];
+          for (var i = 0; i < portals.length; i++) {
+            if (portals[i].to === "out") {
+              pendingTalk = null; pendingHotspot = null; pendingEnter = null;
+              setTarget(portals[i].tx, portals[i].ty);
+              pendingPortal = portals[i];
+              return true;
+            }
+          }
+          setTarget(SCENES[scene].exit.x, SCENES[scene].exit.y - 30);
+          showBanner(floorOfScene(scene) ? "搭電梯下到 1 樓再出去" : "先離開這裡");
+          return false;
+        }
         function navigateQuest() {
           if (!activeQuestNpc) return;
           var n = activeQuestNpc, q = n.quest;
           setFollowing(true);
           if (n.questStage === 2) {
-            if (scene !== "out") { setTarget(SCENES[scene].exit.x, SCENES[scene].exit.y - 30); showBanner("先離開這裡", "回到大地圖再去找" + n.name + "。"); return; }
+            if (scene !== "out") { walkOut(); return; }
             talkTo(n); return;
           }
-          if (q.scene === scene) { setTarget(q.tx, q.ty, scene === "out" ? q.node : null); return; }
-          if (q.scene === "hotel" && scene === "out") {
-            setTarget(1558, 500, "hotel_door");
-            showBanner("先去大酒店", "走到門口點「進入大酒店」，櫃檯就在大廳裡。");
+          if (q.scene === scene) {
+            pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
+            setTarget(q.tx, q.ty, scene === "out" ? q.node : null);
             return;
           }
-          if (scene !== "out") {
-            setTarget(SCENES[scene].exit.x, SCENES[scene].exit.y - 30);
-            showBanner("先離開這裡", floorOfScene(scene) ? "先搭電梯或走樓梯下到 1 樓，再從大門出去。" : "回到大地圖再前往目標。");
+          if (q.scene === "hotel" && scene === "out") {
+            pendingTalk = null; pendingHotspot = null; pendingPortal = null;
+            setTarget(1558, 500, "hotel_door");
+            pendingEnter = "hotel"; /* goes in and walks to the counter */
+            return;
           }
+          if (scene !== "out") walkOut();
         }
         questPill.addEventListener("click", navigateQuest);
         function checkQuestPickup() {
@@ -1870,7 +1890,7 @@
           if (dist(player.x, player.y, q.tx, q.ty) < 64) {
             activeQuestNpc.questStage = 2;
             refreshQuestPill();
-            showBanner("任務進展", q.pickup);
+            showBanner(q.pickup);
           }
         }
         function drawQuestMarker(x, y) {
@@ -1920,7 +1940,7 @@
             var sc = SCENES[id];
             player.x = sc.spawn.x; player.y = sc.spawn.y;
             player.facing = "up"; player.dirX = 0; player.dirY = -1;
-            route = []; routeIdx = 0; target = null; pendingTalk = null; pendingHotspot = null;
+            route = []; routeIdx = 0; target = null; pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
             currentPlace = null;
             cam.x = player.x; cam.y = player.y - 40;
             zoomMul = 1; cam.scale = desiredScale();
@@ -1929,7 +1949,12 @@
             closeDialogue(); closeElevator(); sheet.classList.remove("open");
             fadeEl.classList.remove("on");
             transitioning = false;
-            showBanner(sc.name, sc.welcome);
+            showBanner(sc.name);
+            /* A quest target inside this building: keep walking to it. */
+            if (activeQuestNpc && activeQuestNpc.questStage === 1 &&
+                activeQuestNpc.quest.scene === id) {
+              setTarget(activeQuestNpc.quest.tx, activeQuestNpc.quest.ty);
+            }
           }, 210);
         }
         /* Move between floors of the same building (1F lobby <-> 2F). */
@@ -1943,7 +1968,7 @@
             player.x = spawn.x; player.y = spawn.y;
             player.facing = facing || "down";
             player.dirX = 0; player.dirY = facing === "up" ? -1 : 1;
-            route = []; routeIdx = 0; target = null; pendingTalk = null; pendingHotspot = null;
+            route = []; routeIdx = 0; target = null; pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
             cam.x = player.x; cam.y = player.y - 40;
             zoomMul = 1; cam.scale = desiredScale();
             setFollowing(true); overview = false;
@@ -1975,7 +2000,7 @@
         function openElevator() {
           var cur = floorOfScene(scene);
           faceToward(player, 733, 289);
-          route = []; routeIdx = 0; target = null; pendingTalk = null; pendingHotspot = null;
+          route = []; routeIdx = 0; target = null; pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
           elevatorTitle.textContent = "電梯 · 現在在" + floorLabel(cur);
           elevatorGrid.innerHTML = "";
           /* Rooftop on top, then 11 down to 1, like a real panel. */
@@ -2028,7 +2053,7 @@
             scene = "out";
             player.x = outdoorPos.x; player.y = outdoorPos.y;
             player.facing = "down"; player.dirX = 0; player.dirY = 1;
-            route = []; routeIdx = 0; target = null; pendingTalk = null; pendingHotspot = null;
+            route = []; routeIdx = 0; target = null; pendingTalk = null; pendingHotspot = null; pendingPortal = null; pendingEnter = null;
             cam.x = player.x; cam.y = player.y - 30;
             zoomMul = 1; cam.scale = desiredScale();
             setFollowing(true);
@@ -2042,34 +2067,6 @@
           fadeEl.classList.add("on");
           setTimeout(doExit, 210);
         }
-        function updatePrompt() {
-          var label = null, action = null;
-          if (!dialogueNpc && !elevatorOpen && !transitioning) {
-            if (scene === "out") {
-              if (dist(player.x, player.y, 900, 608) < 82) { label = "進入第四公寓 →"; action = function () { enterScene("apt1"); }; }
-              else if (dist(player.x, player.y, 1558, 500) < 82) { label = "進入大酒店 →"; action = function () { enterScene("hotel"); }; }
-            } else {
-              var portals = SCENES[scene].portals || [];
-              var bestPrompt = null, bestPromptD = 1e18;
-              portals.forEach(function (po) {
-                var pd = dist(player.x, player.y, po.tx, po.ty);
-                if (pd < (po.promptR || 95) && pd < bestPromptD) { bestPrompt = po; bestPromptD = pd; }
-              });
-              if (bestPrompt) {
-                label = bestPrompt.label;
-                action = function () { activatePortal(bestPrompt); };
-              }
-            }
-          }
-          promptAction = action;
-          if (label) {
-            if (enterBtn.textContent !== label) enterBtn.textContent = label;
-            enterBtn.classList.add("show");
-          } else {
-            enterBtn.classList.remove("show");
-          }
-        }
-        enterBtn.addEventListener("click", function () { if (promptAction) promptAction(); });
 
         /* ---------- Interiors: 第四公寓 & 大酒店 ----------
            Every interior is a warm watercolor scene in one style:
@@ -3073,7 +3070,6 @@
             player.phase += dt * 2.2; /* idle breathing */
           }
           if (scene === "out") updatePlaces();
-          updatePrompt();
           checkQuestPickup();
           if (pendingTalk && !dialogueNpc && routeIdx >= route.length && !player.moving) {
             if (dist(player.x, player.y, pendingTalk.x, pendingTalk.y) < 150) {
@@ -3092,6 +3088,23 @@
           if (pendingHotspot && !dialogueNpc && routeIdx >= route.length && !player.moving) {
             var hs = pendingHotspot; pendingHotspot = null;
             if (dist(player.x, player.y, hs.tx, hs.ty) < 170) openHotspot(hs);
+          }
+
+          /* Arrived at a tapped door / elevator / stairs / building:
+             use it right away, no button to press. Only a tapped
+             destination triggers this, so spawning beside a door
+             never bounces you straight back through it. */
+          if (!dialogueNpc && !elevatorOpen && !transitioning &&
+              routeIdx >= route.length && !player.moving) {
+            if (pendingEnter && scene === "out") {
+              var enterId = pendingEnter; pendingEnter = null;
+              enterScene(enterId);
+            } else if (pendingPortal && scene !== "out") {
+              var po2 = pendingPortal; pendingPortal = null;
+              if (dist(player.x, player.y, po2.tx, po2.ty) < (po2.promptR || 95) + 80) {
+                activatePortal(po2);
+              }
+            }
           }
 
           if (scene === "out") NPCS.forEach(function (n) {

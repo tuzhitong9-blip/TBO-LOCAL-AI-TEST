@@ -2749,28 +2749,18 @@
           roofBench: "長椅", roofLaundry: "曬衣場", roofPlants: "花圃", roofView: "夜景"
         };
         var lastRoomName = "";
-        /* Glowing hint bubbles over everything you can tap, with a
-           soft ring on the spot the character will stand. */
+        /* Small hint bubbles over everything you can tap. No rings
+           or halos on the floor — the bubble alone marks the spot,
+           and the character just walks over when it is tapped. */
         function drawHotspotMarkers(id, sc) {
           if (!showLabels || dialogueNpc) return;
           (sc.hotspots || []).forEach(function (hs, i) {
             var persp = isPerspectiveId(id);
             var fs = persp ? Math.max(13, Math.min(22, personHeightAt(hs.y) * 0.10)) : 16;
             var bob = Math.sin(time * 2.4 + i * 1.4) * 4;
-            var pulse = 0.5 + 0.5 * Math.sin(time * 3 + i * 1.4);
-            /* stand-spot ring */
-            ctx.strokeStyle = "rgba(240,170,60," + (0.45 + pulse * 0.4) + ")";
-            ctx.lineWidth = Math.max(2, fs * 0.16);
-            ctx.beginPath();
-            ctx.ellipse(hs.tx, hs.ty + 3, fs * (1.35 + pulse * 0.25), fs * 0.46, 0, 0, Math.PI * 2);
-            ctx.stroke();
             var label = HOTSPOT_LABELS[hs.id];
             if (!label) return;
             var bx = hs.x, by = hs.y - (persp ? personHeightAt(hs.y) * 0.38 : 54) + bob;
-            ctx.save();
-            ctx.globalCompositeOperation = "lighter";
-            glow(bx, by, fs * 2.6, "rgba(255,205,110,A)", 0.30 + pulse * 0.18);
-            ctx.restore();
             ctx.font = "900 " + fs + "px 'Noto Sans TC', sans-serif";
             ctx.textAlign = "center";
             var tw = ctx.measureText(label).width + fs * 1.15;
@@ -3531,14 +3521,6 @@
 
           /* street lamps standing along the roads */
           LAMPS.forEach(function (L, i) { drawLampPost(L[0], L[1], i); });
-
-          /* glowing entrance rings at the two front doors */
-          [[900, 608], [1558, 500]].forEach(function (dp) {
-            var dpulse = 0.5 + 0.5 * Math.sin(time * 2.6);
-            ctx.strokeStyle = "rgba(240,180,60," + (0.45 + dpulse * 0.45) + ")";
-            ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.ellipse(dp[0], dp[1] + 6, 34 + dpulse * 6, 13 + dpulse * 2.5, 0, 0, Math.PI * 2); ctx.stroke();
-          });
 
           /* quest target marker */
           if (activeQuestNpc && activeQuestNpc.questStage === 1 && activeQuestNpc.quest.scene === "out") {

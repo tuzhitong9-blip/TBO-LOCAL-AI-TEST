@@ -2682,9 +2682,10 @@
         /* ---------- Rooms, doors, lamps, minimap ----------
            Room zones follow the painted walls. The room the player is
            in stays bright; the others dim a little, more after dark,
-           so it always reads where you are. Doors swing open as you
-           approach (the elevator slides), with warm light spilling
-           onto the floor. Lamps sit on the painted fixtures and take
+           so it always reads where you are. Doors and the elevator
+           stay as painted — tapping one walks you over and straight
+           in (or opens the floor picker), with no opening overlay.
+           Lamps sit on the painted fixtures and take
            over at dusk. */
         var ROOM_ZONES = {
           apt2r: [
@@ -2741,23 +2742,6 @@
           corridor: [[138,150,95],[265,168,82],[364,183,70],[438,194,62],
                      [507,202,55],[558,207,50],[599,211,46],[733,205,62],[809,205,56]]
         };
-        /* Painted doors that swing: cx, top, w, h, stand point. */
-        var SCENE_DOORS = {
-          apt2r: [
-            { x: 800, y: 318, w: 66, h: 158, tx: 800, ty: 392 },
-            { x: 970, y: 338, w: 66, h: 172, tx: 968, ty: 438 },
-            { x: 863, y: 512, w: 88, h: 168, tx: 863, ty: 632 }
-          ],
-          hotel: [
-            { x: 280, y: 300, w: 58, h: 92, tx: 280, ty: 360 },
-            { x: 988, y: 292, w: 70, h: 96, tx: 988, ty: 360 },
-            { x: 700, y: 742, w: 120, h: 132, tx: 700, ty: 798 }
-          ],
-          apt1: [
-            { x: 182, y: 560, w: 96, h: 150, tx: 182, ty: 652 },
-            { x: 358, y: 78, w: 76, h: 144, tx: 358, ty: 246, kind: "elevator" }
-          ]
-        };
         var HOTSPOT_LABELS = {
           counter: "櫃檯", bulletin: "公告欄", mailbox: "信箱", cat: "貓", sofa: "沙發",
           tv202: "電視", cat202: "貓", fridge202: "冰箱", bed202: "床", bath202: "浴缸",
@@ -2765,115 +2749,7 @@
           hotelCounter: "櫃檯", hotelPool: "泳池", hotelElevator: "電梯",
           roofBench: "長椅", roofLaundry: "曬衣場", roofPlants: "花圃", roofView: "夜景"
         };
-        var doorAnim = {};
         var lastRoomName = "";
-        function doorOpenAmount(key, tx, ty, radius) {
-          var target = dist(player.x, player.y, tx, ty) < radius ? 1 : 0;
-          if (elevatorOpen && key.indexOf("elevator") >= 0) target = 1;
-          var cur = doorAnim[key] || 0;
-          cur += (target - cur) * 0.14;
-          if (Math.abs(target - cur) < 0.01) cur = target;
-          doorAnim[key] = cur;
-          return cur;
-        }
-        function drawDoorPanel(cx, top, w, h, open, kind) {
-          if (open < 0.02) return;
-          var x = cx - w / 2, d = darkness();
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, open * 2.5);
-          /* dark opening behind the swinging panel */
-          var og = ctx.createLinearGradient(0, top, 0, top + h);
-          og.addColorStop(0, "rgba(52,32,14,.82)");
-          og.addColorStop(1, "rgba(96,60,26,.72)");
-          ctx.fillStyle = og;
-          roundRect(x, top, w, h, Math.min(10, w * 0.12)); ctx.fill();
-          /* warm light spilling out onto the floor */
-          ctx.globalCompositeOperation = "lighter";
-          glow(cx, top + h * 0.45, w * 1.15, "rgba(255,205,120,A)",
-               0.34 * open * (0.35 + d));
-          ctx.fillStyle = "rgba(255,214,140," + (0.26 * open * (0.4 + d)) + ")";
-          ctx.beginPath();
-          ctx.moveTo(x, top + h); ctx.lineTo(x + w, top + h);
-          ctx.lineTo(cx + w * 0.88, top + h + h * 0.30);
-          ctx.lineTo(cx - w * 0.88, top + h + h * 0.30);
-          ctx.closePath(); ctx.fill();
-          ctx.globalCompositeOperation = "source-over";
-          if (kind === "elevator") {
-            /* two metal panels slide apart */
-            var pw2 = (w / 2) * (1 - open * 0.94);
-            [-1, 1].forEach(function (sgn) {
-              var px = sgn < 0 ? x : cx + w / 2 - pw2;
-              var mg = ctx.createLinearGradient(px, 0, px + pw2, 0);
-              mg.addColorStop(0, "#aeb6ba"); mg.addColorStop(0.5, "#d7dcde"); mg.addColorStop(1, "#98a1a6");
-              ctx.fillStyle = mg;
-              ctx.fillRect(px, top, pw2, h);
-              ctx.strokeStyle = "rgba(70,80,85,.6)"; ctx.lineWidth = 2;
-              ctx.strokeRect(px, top, pw2, h);
-            });
-          } else {
-            /* wooden panel hinged on the left, swinging toward you */
-            var pw = w * (1 - open * 0.86);
-            var wg = ctx.createLinearGradient(x, 0, x + pw, 0);
-            wg.addColorStop(0, "#c98d4a"); wg.addColorStop(1, "#96662c");
-            ctx.fillStyle = wg;
-            ctx.beginPath();
-            ctx.moveTo(x, top);
-            ctx.lineTo(x + pw, top + h * 0.055 * open);
-            ctx.lineTo(x + pw, top + h - h * 0.03 * open);
-            ctx.lineTo(x, top + h);
-            ctx.closePath(); ctx.fill();
-            ctx.strokeStyle = "rgba(90,55,20,.65)"; ctx.lineWidth = 2.4; ctx.stroke();
-            if (pw > 16) {
-              ctx.strokeStyle = "rgba(90,55,20,.45)"; ctx.lineWidth = 2;
-              ctx.beginPath();
-              ctx.moveTo(x + pw * 0.16, top + h * 0.14);
-              ctx.lineTo(x + pw * 0.84, top + h * 0.14 + h * 0.04 * open);
-              ctx.lineTo(x + pw * 0.84, top + h * 0.86);
-              ctx.lineTo(x + pw * 0.16, top + h * 0.86);
-              ctx.closePath(); ctx.stroke();
-              ctx.fillStyle = "#e9c46a";
-              ctx.beginPath();
-              ctx.arc(x + pw - Math.max(6, pw * 0.14), top + h * 0.52, Math.max(3, w * 0.05), 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-          ctx.restore();
-        }
-        function drawSceneDoors(id) {
-          var doors = SCENE_DOORS[id] || [];
-          doors.forEach(function (dr, i) {
-            var open = doorOpenAmount(id + ":d" + i + (dr.kind === "elevator" ? ":elevator" : ""),
-                                      dr.tx, dr.ty, 155);
-            drawDoorPanel(dr.x, dr.y, dr.w, dr.h, open, dr.kind);
-          });
-          /* corridor / 7F / rooftop portals: 202, elevator and stairs
-             doors open; neighbours' doors glow warmly underneath when
-             you stand there, ready to knock */
-          var sc = SCENES[id];
-          if (sc && (isPerspectiveId(id))) {
-            (sc.portals || []).forEach(function (po, i) {
-              if (!po.w) return;
-              var near = dist(player.x, player.y, po.tx, po.ty);
-              if (po.knock) {
-                if (near < (po.promptR || 42) + 70) {
-                  var a = 0.30 * (1 - near / ((po.promptR || 42) + 70)) * (0.45 + darkness());
-                  ctx.save();
-                  ctx.globalCompositeOperation = "lighter";
-                  ctx.fillStyle = "rgba(255,205,120," + a + ")";
-                  ctx.beginPath();
-                  ctx.ellipse(po.tx, po.ty + 4, po.w * 0.62, po.w * 0.20, 0, 0, Math.PI * 2);
-                  ctx.fill();
-                  ctx.restore();
-                }
-                return;
-              }
-              var open = doorOpenAmount(id + ":p" + i + (po.kind === "elevator" ? ":elevator" : ""),
-                                        po.tx, po.ty, (po.promptR || 42) + 60);
-              drawDoorPanel(po.x, po.y - po.h / 2, po.w, po.h, open,
-                            po.kind === "elevator" ? "elevator" : null);
-            });
-          }
-        }
         function drawRoomDim(id) {
           if (!ROOM_DIM[id]) return;
           var zones = ROOM_ZONES[id], cur = currentRoom();
@@ -3350,7 +3226,6 @@
             ctx.restore();
           }
           drawRoomDim(id);
-          drawSceneDoors(id);
           /* route + destination */
           drawRouteAndTarget();
           /* quest marker indoors */
